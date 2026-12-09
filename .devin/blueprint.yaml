@@ -1,0 +1,56 @@
+# https://docs.devin.ai/onboard-devin/environment/blueprint-reference
+# Commands run from the repo root.
+
+initialize:
+  - name: Install Python 3.12
+    uses: github.com/actions/setup-python@v5
+    with:
+      python-version: "3.12"
+
+  - name: Install Node.js 20
+    uses: github.com/actions/setup-node@v4
+    with:
+      node-version: "20"
+
+maintenance:
+  - name: Ensure Python 3.12 and Node.js 20 are on PATH
+    run: |
+      PY_BIN="$(ls -d /opt/hostedtoolcache/Python/3.12.*/x64/bin 2>/dev/null | sort -V | tail -n 1)"
+      NODE_BIN="$(ls -d /opt/hostedtoolcache/node/20.*/x64/bin 2>/dev/null | sort -V | tail -n 1)"
+      if [ -n "$PY_BIN" ]; then
+        echo "export PATH=\"$PY_BIN:\$PATH\"" >> "$ENVRC"
+      elif [ -d "$HOME/.pyenv/shims" ]; then
+        echo 'export PATH="$HOME/.pyenv/shims:$PATH"' >> "$ENVRC"
+      fi
+      if [ -n "$NODE_BIN" ]; then
+        echo "export PATH=\"$NODE_BIN:\$PATH\"" >> "$ENVRC"
+      elif [ -d "$HOME/.nvm/versions/node" ]; then
+        NVM_NODE_BIN="$(ls -d "$HOME"/.nvm/versions/node/v20.*/bin 2>/dev/null | sort -V | tail -n 1)"
+        [ -n "$NVM_NODE_BIN" ] && echo "export PATH=\"$NVM_NODE_BIN:\$PATH\"" >> "$ENVRC"
+      fi
+
+  - name: Install backend Python dependencies
+    run: (cd traderx-monolith && pip install -r requirements.txt)
+
+  - name: Install frontend Node dependencies
+    run: (cd web-front-end/react && npm install)
+
+knowledge:
+  - name: lint
+    contents: |
+      (cd web-front-end/react && npm run lint)
+  - name: test
+    contents: |
+      # Backend:
+      (cd traderx-monolith && SENTRY_DSN="" python -m pytest tests/ -v)
+      # Frontend:
+      (cd web-front-end/react && CI=true npm test -- --watchAll=false)
+  - name: build
+    contents: |
+      (cd web-front-end/react && npm run build)
+  - name: startup
+    contents: |
+      # Backend (port 8000; auto-creates and seeds traderx.db):
+      (cd traderx-monolith && python run.py)
+      # Frontend (port 18094 by default; set WEB_SERVICE_REACT_PORT=3000 for port 3000):
+      (cd web-front-end/react && WEB_SERVICE_REACT_PORT=3000 npm start)
