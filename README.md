@@ -91,6 +91,8 @@ curl -H "X-Tenant-ID: globex_inc" http://localhost:8000/account/
 
 ---
 
+<!-- Test change to verify pull request connectivity. -->
+
 ## Architecture
 
 This is a legacy monolithic application with known technical debt. See the following documents for details:
