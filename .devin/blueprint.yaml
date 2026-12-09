@@ -41,10 +41,7 @@ knowledge:
       (cd web-front-end/react && npm run lint)
   - name: test
     contents: |
-      # Backend:
-      (cd traderx-monolith && SENTRY_DSN="" python -m pytest tests/ -v)
-      # Frontend:
-      (cd web-front-end/react && CI=true npm test -- --watchAll=false)
+      (cd traderx-monolith && SENTRY_DSN="" python -m pytest tests/ -v) && (cd web-front-end/react && CI=true npm test -- --watchAll=false)
   - name: build
     contents: |
       (cd web-front-end/react && npm run build)
